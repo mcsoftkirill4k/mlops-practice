@@ -1,0 +1,40 @@
+name: Avito CI
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install flake8
+      - run: flake8 lab-02-fastapi-docker lab-03-cicd-kubernetes --exclude=.venv --select=E9,F63,F7,F82
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - working-directory: lab-02-fastapi-docker
+        run: |
+          sha256sum -c model.sha256
+          pip install -r requirements.txt pytest httpx
+          PYTHONPATH=. python -m pytest -q ../lab-03-cicd-kubernetes/test_main.py
+  build_image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: lab-02-fastapi-docker
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/mlops-practice-avito:${{ github.sha }}

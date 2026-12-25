@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: avito
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: avito}
+  template:
+    metadata:
+      labels: {app: avito}
+    spec:
+      containers:
+      - name: api
+        image: avito:f02496bbc4642ac9cee2e47376c3b086d84f7f3c
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet: {path: /openapi.json, port: 8000}
+          periodSeconds: 2
+        resources:
+          requests: {cpu: 500m, memory: 256Mi}
+          limits: {cpu: "1", memory: 512Mi}
