@@ -1,0 +1,8 @@
+FROM python:3.11-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir duckdb==1.4.4 catboost==1.2.8 \
+    numpy==1.26.4 pandas==2.2.3 onnxruntime==1.21.0
+WORKDIR /lab
+ENV AUDIT_CONTAINER=docker-linux PYTHONDONTWRITEBYTECODE=1
+ENTRYPOINT ["python", "audit_duckdb.py"]
