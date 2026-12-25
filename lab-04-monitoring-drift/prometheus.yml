@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: avito
+    static_configs:
+      - targets: ["avito-api:8000"]
