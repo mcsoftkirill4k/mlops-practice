@@ -1,0 +1,4 @@
+[core]
+    remote = lab-cache
+['remote "lab-cache"']
+    url = ../../orip-avito-dvc-storage
